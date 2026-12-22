@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolarOptimize: Stein variational solar geometry</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23f5b942%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header id="title">
+    <h1>SolarOptimize</h1>
+    <p>Shadow-aware Stein variational panel flow</p>
+  </header>
+
+  <section id="hud">
+    <div class="stats">
+      <div class="stat"><span class="label">Avg power (exact)</span><span id="s-power" class="value">–</span></div>
+      <div class="stat"><span class="label">Energy over period</span><span id="s-energy" class="value">–</span></div>
+      <div class="stat"><span class="label">Target load</span><span id="s-target" class="value">–</span></div>
+      <div class="stat"><span class="label">Surfaces · PV area</span><span id="s-panels" class="value">–</span></div>
+      <div class="stat"><span class="label">Structure</span><span id="s-conn" class="value">–</span></div>
+      <div class="stat"><span class="label">Iteration · κ</span><span id="s-iter" class="value">–</span></div>
+      <div class="stat"><span class="label">vs best flat face</span><span id="s-base" class="value small">–</span></div>
+      <div class="stat"><span class="label">vs equal-area flat</span><span id="s-base2" class="value small">–</span></div>
+      <div class="stat"><span class="label">Supports</span><span id="s-sup" class="value small">–</span></div>
+    </div>
+    <canvas id="chart" width="460" height="140"></canvas>
+    <div class="legend">
+      <span class="sw" style="background:#f5b942"></span>exact power
+      <span class="sw dashed"></span>soft power
+      <span class="sw" style="background:#5ad19a"></span>target
+      <span class="grad"></span><span class="muted">panel output: low → high</span>
+    </div>
+    <div id="light-note" class="muted"></div>
+  </section>
+
+  <div id="status" class="pill">connecting…</div>
+
+  <div id="path-editor" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Light path keyframes</h2>
+      <p class="muted">CSV with a header row. <code>t</code> is in hours; <code>distance</code> is metres from the box
+        centre (leave empty or write <code>inf</code> for parallel rays); <code>irradiance</code> is W/m² at the box centre.
+        The light is interpolated between keyframes and sampled evenly in time.</p>
+      <textarea id="path-text" spellcheck="false" rows="12"></textarea>
+      <div class="modal-actions">
+        <label class="file-btn">Load CSV…<input id="path-file" type="file" accept=".csv,.txt" hidden /></label>
+        <span class="spacer"></span>
+        <button id="path-cancel">Cancel</button>
+        <button id="path-apply" class="primary">Apply</button>
+      </div>
+      <div id="path-error" class="bad"></div>
+    </div>
+  </div>
+  <input id="scene-file" type="file" accept=".json" hidden />
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

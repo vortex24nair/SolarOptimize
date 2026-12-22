@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solaroptimize"
+version = "0.3.0"
+description = "Shadow-aware Stein variational panel flow: 3D solar geometry optimisation (library + real-time 3D GUI) for lamps, sun paths and custom light paths, separate or connected structures"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+keywords = ["solar", "photovoltaics", "3DPV", "optimization", "SVGD", "stein variational"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.optional-dependencies]
+sun = ["pvlib>=0.10", "pandas"]
+supports = ["PythonSLM>=0.6", "trimesh>=4", "manifold3d", "shapely", "rtree", "mapbox-earcut", "triangle",
+            "vispy", "pyglet", "scikit-image", "scipy", "embreex", "fast-simplification"]
+all = ["solaroptimize[sun,supports]"]
+dev = ["pytest>=7", "pvlib>=0.10", "pandas", "trimesh>=4", "embreex", "fast-simplification", "matplotlib"]
+
+[project.scripts]
+solaroptimize = "solaroptimize.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["solaroptimize*"]
+
+[tool.setuptools.package-data]
+solaroptimize = ["web/*", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
