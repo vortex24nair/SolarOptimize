@@ -34,76 +34,219 @@ for solar geometry; earlier 3D-PV work used genetic algorithms or tree search. S
 
 ## Contents
 
-1. [Install](#install)
-2. [Run it](#run-it): [GUI](#the-gui) · [command line](#command-line) · [Python library](#python-library)
-3. [Using the GUI](#using-the-gui)
-4. [Results: 3D designs vs a flat panel on the box](#results-3d-designs-vs-a-flat-panel-on-the-box)
-5. [The maths](#the-maths)
-6. [Files, formats and outputs](#files-formats-and-outputs)
-7. [Tests, benchmarks, troubleshooting](#tests-benchmarks-troubleshooting)
-8. [Limitations and open problems](#limitations-and-open-problems) · [Contributing](#contributing) · [License](#license)
+1. [Quick start](#quick-start): copy, paste, run
+2. [Install](#install): step by step, install options, updating
+3. [Run it](#run-it): [GUI](#1-the-gui) · [your own scene](#2-your-own-scene) · [command line](#3-the-command-line-no-gui) · [Python](#4-python) · [examples](#5-the-examples)
+4. [Using the GUI](#using-the-gui)
+5. [Results: 3D designs vs a flat panel on the box](#results-3d-designs-vs-a-flat-panel-on-the-box)
+6. [The maths](#the-maths)
+7. [Files, formats and outputs](#files-formats-and-outputs)
+8. [Tests, benchmarks, troubleshooting](#tests-benchmarks-troubleshooting)
+9. [Limitations and open problems](#limitations-and-open-problems) · [Contributing](#contributing) · [License](#license)
+
+---
+
+## Quick start
+
+Copy and paste these lines into a terminal. They download SolarOptimize, install it in its own virtual
+environment, and open the GUI in your browser.
+
+**macOS / Linux** (Terminal):
+
+```bash
+git clone https://github.com/vortex24nair/SolarOptimize.git
+cd SolarOptimize
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+solaroptimize gui
+```
+
+**Windows** (PowerShell):
+
+```powershell
+git clone https://github.com/vortex24nair/SolarOptimize.git
+cd SolarOptimize
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+solaroptimize gui
+```
+
+The terminal should print `solaroptimize GUI running at http://127.0.0.1:8765/`, and your browser should
+open with the panels already moving. Press **Ctrl+C** in the terminal to stop it.
+
+The rest of this section explains each step, the install options, and what to do if something goes wrong.
 
 ---
 
 ## Install
 
-Requires **Python ≥ 3.9**.
+### 1. Check what you need
+
+| You need | How to check | Get it |
+|---|---|---|
+| **Python 3.9–3.13** | `python3 --version` (Windows: `py --version`) | [python.org/downloads](https://www.python.org/downloads/), or Anaconda / Miniconda |
+| **git** | `git --version` | [git-scm.com](https://git-scm.com/downloads); on macOS, `xcode-select --install` |
+| **A web browser** | Chrome, Firefox, Safari or Edge | The GUI downloads three.js from a CDN, so it needs internet the first time |
+
+You don't need git if you'd rather click **Code → Download ZIP** on the GitHub page and unzip it. Then
+open a terminal in the unzipped `SolarOptimize` folder and continue from step 3.
+
+### 2. Download the code
 
 ```bash
 git clone https://github.com/vortex24nair/SolarOptimize.git
 cd SolarOptimize
-
-pip install -e .                 # core: numpy only (built-in sun model, column supports)
-pip install -e ".[sun]"          # + pvlib/pandas: accurate solar position, clear-sky and PVGIS weather
-pip install -e ".[supports]"     # + PySLM, trimesh, embree...: truss-grid / block supports, STL export
-pip install -e ".[all]"          # everything
-pip install -e ".[all,dev]"      # + pytest and matplotlib for development
 ```
 
-| Extra | What it adds |
-|---|---|
-| *(none)* | Optimiser, GUI, lamps, light paths, built-in solar position and clear-sky model, column supports (as rods) |
-| `sun` | [pvlib](https://pvlib-python.readthedocs.io) solar position and Ineichen clear-sky DNI, PVGIS typical-year weather |
-| `supports` | [PySLM](https://github.com/drlukeparry/pyslm) support generation, [trimesh](https://trimesh.org) meshes, Embree ray tracing, STL export |
+Run every later command from inside this `SolarOptimize` folder.
 
-The GUI loads three.js and lil-gui from the jsDelivr CDN, so it needs internet access the first time you
-open it.
+### 3. Create a virtual environment (recommended)
+
+A virtual environment keeps SolarOptimize's packages separate from the rest of your system.
+
+| System | Create it (once) | Activate it (in every new terminal) |
+|---|---|---|
+| macOS / Linux | `python3 -m venv .venv` | `source .venv/bin/activate` |
+| Windows PowerShell | `py -m venv .venv` | `.venv\Scripts\Activate.ps1` |
+| Windows cmd | `py -m venv .venv` | `.venv\Scripts\activate.bat` |
+| conda | `conda create -n solaroptimize python=3.12` | `conda activate solaroptimize` |
+
+While it is active, your prompt starts with `(.venv)` or `(solaroptimize)`. Run `deactivate` (or
+`conda deactivate`) to leave it.
+
+> **Windows:** if PowerShell says running scripts is disabled, run
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
+
+### 4. Install SolarOptimize
+
+Most people want everything:
+
+```bash
+python -m pip install -e ".[all]"
+```
+
+Or choose **one** of these instead:
+
+| Command | What you get |
+|---|---|
+| `python -m pip install -e .` | Core only (NumPy): optimiser, GUI, lamps, light paths, built-in sun model, column supports |
+| `python -m pip install -e ".[sun]"` | Core + pvlib/pandas: accurate solar position, clear-sky and PVGIS real weather |
+| `python -m pip install -e ".[supports]"` | Core + PySLM, trimesh, Embree: truss-grid and block supports, STL export |
+| `python -m pip install -e ".[all]"` | Everything above |
+| `python -m pip install -e ".[all,dev]"` | Everything, plus pytest and matplotlib for running the tests and examples |
+
+`-e` installs in "editable" mode: if you edit the code or `git pull` a newer version, the changes take
+effect straight away.
+
+> **macOS / zsh:** paste commands on their own, without trailing `# comments`. zsh doesn't treat `#` as a
+> comment in an interactive terminal unless you run `setopt interactivecomments`, so pip would try to
+> install `#` as a package.
+
+### 5. Check it works
+
+```bash
+solaroptimize --help
+```
+
+This should list the `gui`, `optimize` and `template` commands. To run the full test suite (needs the
+`dev` extra):
+
+```bash
+python -m pip install -e ".[all,dev]"
+pytest
+```
+
+All 43 tests should pass. The 2 PySLM tests skip themselves if your machine can't open an OpenGL
+context (see [Troubleshooting](#tests-benchmarks-troubleshooting)).
+
+### Updating and uninstalling
+
+To update to the latest version:
+
+```bash
+git pull
+python -m pip install -e ".[all]"
+```
+
+To uninstall, run `python -m pip uninstall solaroptimize` and delete the `SolarOptimize` folder (and
+the `.venv` inside it).
+
+---
 
 ## Run it
 
-### The GUI
+Before running anything in a new terminal, go to the folder and activate the environment:
 
 ```bash
-solaroptimize gui                        # default scene: a lamp 10 m away, 48 surfaces in a 2 m cube
-solaroptimize template > scene.json      # an example scene: year sun + porch lamp, connected, supports
-solaroptimize gui --scene scene.json     # open your own scene
-solaroptimize gui --paused --port 9000   # don't start optimising yet; another port
+cd SolarOptimize
+source .venv/bin/activate
 ```
 
-Your browser opens at <http://127.0.0.1:8765>. You can also use `python -m solaroptimize gui`.
+(On Windows: `.venv\Scripts\Activate.ps1`; with conda: `conda activate solaroptimize`.)
 
-> **Headless Linux** (servers, CI, WSL without a display): PySLM projects supports with OpenGL. Run
-> `xvfb-run -a solaroptimize gui --no-browser` and open the URL from another machine, or use
-> `generator="columns"`, which needs no OpenGL.
+You can use SolarOptimize in three ways: the **GUI**, the **command line** or **Python**.
 
-### Command line
+### 1. The GUI
 
 ```bash
-# optimise headless and save the design, an OBJ mesh and a printable STL
+solaroptimize gui
+```
+
+1. The terminal prints `solaroptimize GUI running at http://127.0.0.1:8765/`, and your browser opens
+   that page. If it doesn't open, copy the address into your browser yourself.
+2. The default scene starts optimising straight away: 48 surfaces in a 2 m cube, lit by a lamp 10 m away.
+   Use the panel on the right to change the box, the lights, the constraints and the structure (see
+   [Using the GUI](#using-the-gui)).
+3. Press **Ctrl+C** in the terminal to stop the server. Closing the browser tab alone leaves it running.
+
+Useful options:
+
+| Command | What it does |
+|---|---|
+| `solaroptimize gui --paused` | Opens without starting to optimise; press **▶ Start** when ready |
+| `solaroptimize gui --port 9000` | Uses another port, e.g. if 8765 is already in use |
+| `solaroptimize gui --no-browser` | Starts the server without opening a browser |
+| `solaroptimize gui --scene scene.json` | Opens your own saved scene |
+
+`python -m solaroptimize gui` works the same way if the `solaroptimize` command isn't found.
+
+### 2. Your own scene
+
+A scene file describes the box, lights, surfaces, connectors and supports. Make one from the template,
+edit it in any text editor, then open or optimise it:
+
+```bash
+solaroptimize template > scene.json
+solaroptimize gui --scene scene.json
+```
+
+The template is a year of Indianapolis sun plus a porch lamp, 30 surfaces sharing 3 m² of PV, one
+connected structure and truss-grid supports. You can also build a scene in the GUI and save it with
+**Run → Save / export → Save scene (JSON)**. The format is described in
+[Files, formats and outputs](#files-formats-and-outputs).
+
+### 3. The command line (no GUI)
+
+`solaroptimize optimize` runs the optimiser in the terminal and saves the result:
+
+```bash
 solaroptimize optimize --scene scene.json --out design.json --obj design.obj --stl design.stl
-
-# whole-year sun in London, 30 surfaces sharing 3 m² of PV
-solaroptimize optimize --sun year --lat 51.5 --lon -0.13 --panels 30 --area 3
-
-# two lamps (azimuth,elevation,distance,W/m²), one infinitely far; one connected white-PVC structure
-solaroptimize optimize --lamp 90,20,5,300 --lamp 270,20,inf,800 --connected --material "white PVC"
-
-# a custom light path; grow until 500 W, at most 4 m² of PV; truss-grid supports with 4 legs
-solaroptimize optimize --path my_path.csv --target 500 --auto-grow --max-area 4 --supports grid --anchors 4
 ```
 
-Run `solaroptimize optimize --help` for every flag. Flags you pass override the values in `--scene`. The
-command prints a summary like this:
+More examples, each a single command:
+
+| Goal | Command |
+|---|---|
+| A whole year of sun in London, 30 surfaces sharing 3 m² | `solaroptimize optimize --sun year --lat 51.5 --lon -0.13 --panels 30 --area 3` |
+| Two lamps (azimuth, elevation, distance, W/m²), one infinitely far, in one connected white-PVC structure | `solaroptimize optimize --lamp 90,20,5,300 --lamp 270,20,inf,800 --connected --material "white PVC"` |
+| A custom light path; grow until 500 W, at most 4 m² of PV; truss-grid supports with 4 legs | `solaroptimize optimize --path my_path.csv --target 500 --auto-grow --max-area 4 --supports grid --anchors 4` |
+
+Run `solaroptimize optimize --help` for every flag. Flags you pass override the values in `--scene`.
+When it finishes, the command prints a summary like this:
 
 ```
 289.9 W average from 30 surfaces (3.000 m^2, side 0.316 m)
@@ -118,7 +261,10 @@ intersections: 0
 (This is `solaroptimize optimize --scene scene.json --iterations 300` on the template scene; it takes
 about 2 minutes on a laptop CPU.)
 
-### Python library
+### 4. Python
+
+Save this as `my_design.py` in the `SolarOptimize` folder and run `python my_design.py` with the
+environment active:
 
 ```python
 import solaroptimize as so
@@ -156,6 +302,17 @@ More examples:
 
 [`docs/API.md`](docs/API.md) documents every class and field, and
 [`examples/library_tour.py`](examples/library_tour.py) exercises every feature.
+
+### 5. The examples
+
+With the `dev` extra installed, these scripts run from the `SolarOptimize` folder:
+
+| Command | What it does |
+|---|---|
+| `python examples/library_tour.py` | Every library feature, end to end (writes `design.json`, `.obj`, `.csv`, `.stl`) |
+| `python examples/headless.py` | A minimal script: a lamp 50 m away, grow until 800 W, save the design |
+| `python examples/compare_baselines.py` | Reproduces the results table and chart below (about 10 minutes) |
+| `python examples/benchmark.py --seeds 5` | Compares SV-Flow against plain gradient ascent and other variants |
 
 ---
 
@@ -512,18 +669,25 @@ format everywhere:
 
 ## Tests, benchmarks, troubleshooting
 
-```bash
-pytest                         # 43 tests: physics, gradients, lights, connectors, supports, baselines, API, CLI
-xvfb-run -a pytest             # also runs the PySLM tests on headless Linux (they skip without OpenGL)
-python examples/benchmark.py --seeds 5          # ablation: SV-Flow vs plain gradient vs no annealing ...
-python examples/compare_baselines.py            # the results table and chart above
-python examples/library_tour.py                 # every feature, end to end
-```
+Run these from the `SolarOptimize` folder with the environment active and the `dev` extra installed:
+
+| Command | What it does |
+|---|---|
+| `pytest` | 43 tests: physics, gradients, lights, connectors, supports, baselines, API, CLI |
+| `xvfb-run -a pytest` | Same, and also runs the PySLM tests on headless Linux (they skip without OpenGL) |
+| `python examples/benchmark.py --seeds 5` | Ablation: SV-Flow vs plain gradient vs no annealing |
+| `python examples/compare_baselines.py` | The results table and chart above |
+| `python examples/library_tour.py` | Every feature, end to end |
 
 | Problem | Fix |
 |---|---|
-| `PySLM needs an OpenGL window` | Install a backend (`pip install pyglet` or PyQt6), or run under `xvfb-run -a` on headless Linux; `generator="columns"` needs no OpenGL. |
-| GUI page is blank | It loads three.js from cdn.jsdelivr.net; check your connection or proxy. |
+| `solaroptimize: command not found` | The environment isn't active: run `source .venv/bin/activate` (Windows: `.venv\Scripts\Activate.ps1`) in the `SolarOptimize` folder, or use `python -m solaroptimize ...`. |
+| `ERROR: Invalid requirement: '#'` or `zsh: unknown file attribute` | You pasted a command with a trailing `# comment` into zsh. Paste the command alone, or run `setopt interactivecomments`. |
+| `No module named pip`, or `python` not found | Use `python3` (macOS/Linux) or `py` (Windows) to create the environment; inside an active environment, `python` works. |
+| `Address already in use` | Another program (or an earlier GUI) is using port 8765: stop it with Ctrl+C, or run `solaroptimize gui --port 9000`. |
+| GUI page is blank | It loads three.js from cdn.jsdelivr.net; check your internet connection, proxy or ad blocker. |
+| `PySLM needs an OpenGL window` | Install a backend (`python -m pip install pyglet` or `PyQt6`). On headless Linux (servers, CI, WSL without a display) run under `xvfb-run -a`, e.g. `xvfb-run -a solaroptimize gui --no-browser`. `generator="columns"` needs no OpenGL. |
+| `Cannot draw program if code has not been set` (macOS) | PySLM's OpenGL renderer failed with this machine's backend, and SolarOptimize falls back to column supports. Install the Qt backend, which vispy prefers on macOS: `python -m pip install PyQt6`, then retry. `python -c "import vispy; print(vispy.sys_info())"` shows which backend vispy uses. |
 | `weather="tmy"` fails | PVGIS needs internet; use `"clearsky"` offline. |
 | Slow with a year of sun | Lower `n_samples` (6–8 is usually enough), `samples_per_side` (2), or the number of surfaces. |
 
