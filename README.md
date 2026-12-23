@@ -51,7 +51,7 @@ Requires **Python ≥ 3.9**.
 
 ```bash
 git clone https://github.com/vortex24nair/SolarOptimize.git
-cd solaroptimize
+cd SolarOptimize
 
 pip install -e .                 # core: numpy only (built-in sun model, column supports)
 pip install -e ".[sun]"          # + pvlib/pandas: accurate solar position, clear-sky and PVGIS weather
