@@ -50,7 +50,7 @@ for solar geometry; earlier 3D-PV work used genetic algorithms or tree search. S
 Requires **Python ≥ 3.9**.
 
 ```bash
-git clone https://github.com/<you>/solaroptimize.git
+git clone https://github.com/vortex24nair/SolarOptimize.git
 cd solaroptimize
 
 pip install -e .                 # core: numpy only (built-in sun model, column supports)
